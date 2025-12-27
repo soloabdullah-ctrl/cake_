@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroobi's Royal Wish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BACKGROUND --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at center, #3a0000 0%, #1a0505 60%, #000000 100%);
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            font-family: 'Cinzel Decorative', serif;
+            position: relative;
+        }
+
+        /* --- FORCED CENTERING CONTAINER --- */
+        #center-stage {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10; width: 100%;
+        }
+
+        /* --- THE GOLDEN FRAME --- */
+        .frame-wrapper {
+            position: relative; padding: 15px;
+            border: 4px solid #FFD700; outline: 4px solid #BF953F; outline-offset: -12px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+            background: rgba(0, 0, 0, 0.6); border-radius: 4px;
+            transition: all 1s ease;
+        }
+
+        /* --- CAKE PHOTO CONTAINER --- */
+        .cake-container {
+            position: relative;
+            width: 280px; /* Safe size for mobile */
+            height: auto;
+        }
+        .cake-photo {
+            width: 100%; display: block; border-radius: 2px;
+            filter: contrast(1.1) brightness(1.05);
+        }
+
+        /* --- GOLDEN CANDLES (New Color) --- */
+        .candle-stick {
+            position: absolute;
+            transform: translateX(-50%);
+            width: 8px; height: 30px;
+            /* Rich Gold Gradient */
+            background: linear-gradient(to right, #BF953F, #FFD700, #FFF, #BF953F);
+            border-radius: 2px; z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        /* --- FLAMES --- */
+        .interactive-flame {
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            width: 12px; height: 28px;
+            background: radial-gradient(ellipse at bottom, #fff 0%, #ffbf00 40%, #ff4500 80%);
+            border-radius: 50% 50% 20% 20%;
+            animation: flicker 0.1s infinite alternate;
+            z-index: 20; box-shadow: 0 0 10px #ffbf00, 0 0 20px #ff4500;
+            transition: opacity 0.5s;
+        }
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+            100% { transform: translateX(-50%) scale(0.9, 1.1); opacity: 1; }
+        }
+
+        /* --- SMOKE --- */
+        .smoke {
+            position: absolute; bottom: 100%; left: 50%; width: 10px; height: 10px;
+            background: rgba(255,255,255,0.6); border-radius: 50%; filter: blur(5px);
+            opacity: 0; pointer-events: none;
+        }
+        .smoke.rise { animation: smokeRise 2s forwards ease-out; }
+        @keyframes smokeRise { to { transform: translate(-50%, -100px) scale(4); opacity: 0; } }
+
+        /* --- THE BLOW BUTTON (New) --- */
+        .blow-button {
+            margin-top: 30px;
+            padding: 12px 35px;
+            background: linear-gradient(to bottom, #FFD700, #BF953F);
+            border: 2px solid #FFF; border-radius: 50px;
+            color: #4a0000; font-family: 'Cinzel Decorative', serif; font-size: 1.1rem; font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+            cursor: pointer; transition: all 0.5s;
+        }
+        .blow-button:hover { transform: scale(1.05); box-shadow: 0 0 40px #FFD700; }
+        .blow-button.hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        /* --- TEXT & UI --- */
+        h2.instruction {
+            color: #FFD700; font-size: 1.1rem; margin-bottom: 20px; 
+            text-align: center; letter-spacing: 1px;
+            animation: glowText 2s infinite alternate;
+        }
+        @keyframes glowText { from {text-shadow: 0 0 5px #BF953F;} to {text-shadow: 0 0 20px #FFD700;} }
+
+        /* --- HIDDEN MESSAGE --- */
+        .message {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+            width: 100%; text-align: center; opacity: 0; pointer-events: none; z-index: 100;
+            transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .message h1 {
+            font-family: 'Great Vibes', cursive; color: #FFD700; font-size: 4rem; margin: 0;
+            text-shadow: 0 0 10px #FFD700, 0 0 40px #ff0066;
+        }
+        .message.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .frame-wrapper.faded { opacity: 0; transform: scale(0.9); }
+
+        /* --- BACKGROUND PETALS --- */
+        .petal {
+            position: absolute; width: 8px; height: 8px;
+            background: #ffc0cb; border-radius: 50% 0 50% 0;
+            opacity: 0; animation: fall 12s infinite linear;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="petals"></div>
+
+    <div class="message" id="msg">
+        <h1>Happy Birthday<br>Aroobi!</h1>
+    </div>
+
+    <div id="center-stage">
+        <h2 class="instruction" id="inst">✨ Make a Wish, My Queen ✨</h2>
+        
+        <div class="frame-wrapper" id="frame-cont">
+            <div class="cake-container">
+                <img src="royal_cake.jpg" class="cake-photo" alt="Royal Cake">
+                
+                <div class="candle-stick" style="top: 17%; left: 32%;">
+                    <div class="interactive-flame"></div><div class="smoke"></div>
+                </div>
+                 <div class="candle-stick" style="top: 14%; left: 41%;">
+                    <div class="interactive-flame"></div><div class="smoke"></div>
+                </div>
+                 <div class="candle-stick" style="top: 13%; left: 50%;">
+                    <div class="interactive-flame"></div><div class="smoke"></div>
+                </div>
+                 <div class="candle-stick" style="top: 14%; left: 59%;">
+                    <div class="interactive-flame"></div><div class="smoke"></div>
+                </div>
+                 <div class="candle-stick" style="top: 17%; left: 68%;">
+                    <div class="interactive-flame"></div><div class="smoke"></div>
+                </div>
+            </div>
+        </div>
+
+        <button class="blow-button" id="blowBtn" onclick="blowAllCandles()">
+            🌬️ Blow Out Candles
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // Background Petals
+        const pContainer = document.getElementById('petals');
+        for(let i=0; i<30; i++) {
+            let p = document.createElement('div'); p.className='petal';
+            p.style.left = Math.random()*100+'%'; p.style.animationDelay = Math.random()*5+'s';
+            p.style.backgroundColor = Math.random() > 0.6 ? '#ff99aa' : '#FFD700'; 
+            pContainer.appendChild(p);
+        }
+
+        let isBlown = false;
+        function blowAllCandles() {
+            if(isBlown) return; isBlown = true;
+
+            // 1. Hide all flames and show all smoke simultaneously
+            document.querySelectorAll('.interactive-flame').forEach(flame => flame.style.opacity = 0);
+            document.querySelectorAll('.smoke').forEach(smoke => smoke.classList.add('rise'));
+
+            // 2. Hide Button and Instruction
+            document.getElementById('blowBtn').classList.add('hidden');
+            document.getElementById('inst').style.opacity = '0';
+
+            // 3. Fade out cake frame
+            setTimeout(() => {
+                document.getElementById('frame-cont').classList.add('faded');
+            }, 800);
+
+            // 4. Show Message & Fire Confetti
+            setTimeout(() => {
+                document.getElementById('msg').classList.add('show');
+                fireRoyalConfetti();
+            }, 1500);
+        }
+
+        function fireRoyalConfetti() {
+            var duration = 5 * 1000;
+            var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 8, angle: 60, spread: 70, origin: { x: 0 }, colors: ['#FFD700', '#ffb7c5', '#FFFFFF'] });
+                confetti({ particleCount: 8, angle: 120, spread: 70, origin: { x: 1 }, colors: ['#FFD700', '#ffb7c5', '#FFFFFF'] });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+    </script>
+</body>
+</html>
